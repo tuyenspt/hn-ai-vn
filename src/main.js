@@ -1,11 +1,12 @@
 import '@fontsource/be-vietnam-pro/400.css';
 import '@fontsource/be-vietnam-pro/600.css';
 import './style.css';
-import { taoLop, chuaXacNhan } from './lop.js';
+import { taoLop, chuaXacNhan, DI_BO } from './lop.js';
 import { NEN, taoBanDo } from './nen.js';
 
 const GOC = {
   hoGuom: { center: [105.8525, 21.0265], zoom: 15, pitch: 55, bearing: 0 },
+  gaTod: { center: [105.83, 21.05], zoom: 10.6, pitch: 40, bearing: 0 },
   toanThanh: { center: [105.72, 21.0], zoom: 9, pitch: 0, bearing: 0 },
 };
 const TEN_NGUON = { do: 'Số đo trong dữ liệu mở', so_tang: 'Tính từ số tầng (3,3 m mỗi tầng)', gia_dinh: 'Giả định, chưa có số liệu' };
@@ -21,12 +22,35 @@ oLop.forEach((o) => { bat[o.dataset.lop] = o.checked; });
 const banDo = taoBanDo($('#ban-do'), GOC.hoGuom, NEN[0].id, () => {
   $('#nen-loi').textContent = 'Một phần nền bản đồ không tải được. Có thể chọn nền khác.';
 });
-const veLai = () => banDo.datLop(taoLop(duLieu, bat, moThe));
+const itChuyenDong = matchMedia('(prefers-reduced-motion: reduce)');
+const tt = {
+  luc: 0,
+  dong: !itChuyenDong.matches,
+  gaRe: undefined,
+  gaChon: undefined,
+  khiRe(f) { if (f !== tt.gaRe) { tt.gaRe = f; veLai(); } },
+};
+const veLai = () => banDo.datLop(taoLop(duLieu, bat, moThe, tt));
+
+// Sóng quanh ga: khoảng 25 khung/giây; trình duyệt tự dừng khi thẻ bị ẩn
+let lanVe = 0;
+function dongHo(luc) {
+  if (tt.dong && bat.ga && duLieu.ga && luc - lanVe > 38) {
+    lanVe = luc;
+    tt.luc = luc;
+    veLai();
+  }
+  requestAnimationFrame(dongHo);
+}
+requestAnimationFrame(dongHo);
+itChuyenDong.addEventListener('change', () => { tt.dong = !itChuyenDong.matches; veLai(); });
 
 // --- Thẻ thông tin ---
 function moThe(loai, f) {
   if (!f) return;
   const p = f.properties;
+  tt.gaChon = loai === 'ga' ? f : undefined;
+  veLai();
   const noiDung = {
     phuongXa: () => [`${p.loai} ${p.ten}`, [['Mã đơn vị', p.ma], ['Diện tích', `${so(p.km2, 2)} km² (tính từ ranh giới dữ liệu mở)`]]],
     nha: () => [p.ten ?? 'Khối nhà', [['Chiều cao', `${so(p.cao)} m`], ['Nguồn chiều cao', TEN_NGUON[p.nguon]]]],
@@ -34,6 +58,7 @@ function moThe(loai, f) {
       ['Tuyến', p.nhanh],
       ['Vị trí', p.vi_tri],
       ['Trạng thái', chuaXacNhan(f) ? 'Cần xem lại, chưa xác nhận' : 'Khớp với bảng gốc'],
+      ['Vòng trên bản đồ', `Khoảng đi bộ ${DI_BO.join(' m và ')} m, chỉ để minh họa, không phải ranh giới TOD được duyệt`],
       ...(p.ghi_chu ? [['Ghi chú', p.ghi_chu]] : []),
     ]],
   };
@@ -48,7 +73,7 @@ function moThe(loai, f) {
   }));
   $('#the').hidden = false;
 }
-$('#dong-the').onclick = () => { $('#the').hidden = true; };
+$('#dong-the').onclick = () => { $('#the').hidden = true; tt.gaChon = undefined; veLai(); };
 
 // --- Bảng điều khiển ---
 oLop.forEach((o) => o.addEventListener('change', () => { bat[o.dataset.lop] = o.checked; veLai(); }));

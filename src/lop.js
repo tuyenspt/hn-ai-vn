@@ -1,4 +1,5 @@
-import { GeoJsonLayer, ScatterplotLayer, TextLayer } from '@deck.gl/layers';
+import { GeoJsonLayer, IconLayer, ScatterplotLayer, TextLayer } from '@deck.gl/layers';
+import { GHIM } from './bieu-tuong.js';
 
 const MAU_GIA_DINH = [214, 205, 186];
 const MAU_CO_SO_LIEU = [138, 90, 43];
@@ -16,8 +17,37 @@ const CHU_QUYEN = [
 
 const PHONG = "'Be Vietnam Pro', sans-serif";
 
+/** Bán kính đi bộ quanh ga (m), chỉ để minh họa, không phải ranh giới TOD được duyệt. */
+export const DI_BO = [400, 800];
+const CHU_KY = 2600; // ms
+const mauGa = (f) => (chuaXacNhan(f) ? CAM : XANH);
+
+/** Hai vòng sóng lệch pha, lan từ ga ra bán kính đi bộ. Chỉ đổi uniform nên vẽ mỗi khung rất nhẹ. */
+function taoSong(ga, hien, luc) {
+  return [0, 0.5].map((lech) => {
+    const t = (luc / CHU_KY + lech) % 1;
+    return new ScatterplotLayer({
+      id: `song-ga-${lech}`,
+      data: ga.features,
+      visible: hien,
+      stroked: true,
+      filled: true,
+      getPosition: (f) => f.geometry.coordinates,
+      getRadius: DI_BO[1],
+      radiusScale: t,
+      radiusMinPixels: 6 + 22 * t,
+      lineWidthUnits: 'pixels',
+      getLineWidth: 2.5,
+      getFillColor: (f) => [...mauGa(f), 45],
+      getLineColor: mauGa,
+      opacity: (1 - t) ** 1.5,
+      parameters: { depthCompare: 'always' },
+    });
+  });
+}
+
 /** Danh sách lớp deck.gl phủ trên nền bản đồ. */
-export function taoLop(duLieu, bat, khiChon) {
+export function taoLop(duLieu, bat, khiChon, tt) {
   const { phuongXa, ga, nha } = duLieu;
   return [
     phuongXa && new GeoJsonLayer({
@@ -45,21 +75,32 @@ export function taoLop(duLieu, bat, khiChon) {
       material: { ambient: 0.45, diffuse: 0.6, shininess: 8, specularColor: [40, 36, 30] },
       onClick: ({ object }) => khiChon('nha', object),
     }),
+    ...(ga ? taoSong(ga, bat.ga && tt.dong, tt.luc) : []),
     ga && new ScatterplotLayer({
+      id: 'vung-di-bo',
+      data: tt.gaChon ? DI_BO.map((r) => ({ r, f: tt.gaChon })) : [],
+      visible: bat.ga,
+      stroked: true,
+      getPosition: (d) => d.f.geometry.coordinates,
+      getRadius: (d) => d.r,
+      lineWidthUnits: 'pixels',
+      getLineWidth: 2,
+      getFillColor: (d) => [...mauGa(d.f), 30],
+      getLineColor: (d) => mauGa(d.f),
+      parameters: { depthCompare: 'always' },
+    }),
+    ga && new IconLayer({
       id: 'ga',
       data: ga.features,
       visible: bat.ga,
       pickable: true,
-      stroked: true,
-      radiusUnits: 'pixels',
-      lineWidthUnits: 'pixels',
-      billboard: true,
       getPosition: (f) => f.geometry.coordinates,
-      getRadius: 7,
-      getLineWidth: 3,
-      getFillColor: (f) => (chuaXacNhan(f) ? [255, 255, 255] : XANH),
-      getLineColor: (f) => (chuaXacNhan(f) ? CAM : [255, 255, 255]),
+      getIcon: (f) => (chuaXacNhan(f) ? GHIM.canXem : GHIM.khop),
+      getSize: (f) => (f === tt.gaRe || f === tt.gaChon ? 64 : 46),
+      transitions: { getSize: 180 },
+      updateTriggers: { getSize: [tt.gaRe, tt.gaChon] },
       parameters: { depthCompare: 'always' },
+      onHover: ({ object }) => tt.khiRe(object),
       onClick: ({ object }) => khiChon('ga', object),
     }),
     ga && new TextLayer({
@@ -69,10 +110,10 @@ export function taoLop(duLieu, bat, khiChon) {
       getPosition: (f) => f.geometry.coordinates,
       getText: (f) => f.properties.ma_ga,
       sizeUnits: 'meters',
-      getSize: 450,
-      sizeMaxPixels: 12,
+      getSize: 700,
+      sizeMaxPixels: 13,
       getColor: [25, 45, 75],
-      getPixelOffset: [0, -18],
+      getPixelOffset: [0, 11],
       fontFamily: PHONG,
       fontWeight: 600,
       fontSettings: { sdf: true },
