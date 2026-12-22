@@ -2,7 +2,7 @@
 * { box-sizing: border-box; }
 body { margin: 0; font: 400 14px/1.5 'Be Vietnam Pro', sans-serif; color: var(--chu); background: #eef1ee; }
 #ban-do { position: fixed; inset: 0; background: #eef1ee; }
-button, input { font: inherit; color: inherit; }
+button, input, select { font: inherit; color: inherit; }
 button { cursor: pointer; background: #fff; border: 1px solid var(--vien); border-radius: 4px; padding: 6px 10px; }
 button:hover { border-color: var(--do); }
 :focus-visible { outline: 2px solid var(--do); outline-offset: 2px; }
@@ -15,9 +15,9 @@ h1 { font-size: 18px; font-weight: 600; margin: 0; }
 
 #tim { margin-top: 12px; }
 #tim label { font-weight: 600; font-size: 13px; }
-input[type='password'], #o-tim { width: 100%; margin-top: 4px; padding: 8px 10px; border: 1px solid var(--vien); border-radius: 4px; background: #fff; }
-#tim-loi { margin: 4px 0 0; color: var(--do); font-size: 13px; }
-#tim-loi:empty { display: none; }
+#chon-nen, #o-tim { width: 100%; margin-top: 4px; padding: 8px 10px; border: 1px solid var(--vien); border-radius: 4px; background: #fff; }
+#tim-loi, #nen-loi { margin: 4px 0 0; color: var(--do); font-size: 13px; }
+#tim-loi:empty, #nen-loi:empty { display: none; }
 #goc-nhin { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 12px 0; }
 
 fieldset { border: 0; border-top: 1px solid var(--vien); margin: 0; padding: 10px 0 4px; }
@@ -30,12 +30,8 @@ fieldset input { accent-color: var(--do); width: 16px; height: 16px; margin: 0; 
 .chu-giai i.tron { border-radius: 50%; }
 .chu-giai b { font-weight: 600; }
 .luu-y { margin: 8px 0; padding-top: 10px; border-top: 1px solid var(--vien); font-size: 12.5px; color: var(--mo); }
-details { font-size: 13px; }
-summary { cursor: pointer; font-weight: 600; }
-#form-khoa { padding-top: 8px; }
-#form-khoa p { margin: 6px 0; color: var(--mo); }
 
-#the { position: fixed; z-index: 2; right: 64px; top: 12px; width: min(300px, calc(100vw - 24px)); background: #fff; border: 1px solid var(--vien); border-radius: 6px; padding: 14px 16px; }
+#the { position: fixed; z-index: 2; right: 12px; top: 12px; width: min(300px, calc(100vw - 24px)); background: #fff; border: 1px solid var(--vien); border-radius: 6px; padding: 14px 16px; }
 #the[hidden] { display: none; }
 #the h2 { font-size: 16px; font-weight: 600; margin: 0 28px 8px 0; }
 #the dl { margin: 0; }
@@ -43,10 +39,10 @@ summary { cursor: pointer; font-weight: 600; }
 #the dd { margin: 0 0 6px; overflow-wrap: anywhere; }
 #dong-the { position: absolute; right: 8px; top: 8px; padding: 0 9px; font-size: 18px; }
 
-#nguon { position: fixed; z-index: 1; left: 50%; bottom: 16px; transform: translateX(-50%); margin: 0; padding: 1px 8px; font-size: 11px; background: rgb(255 255 255 / .85); white-space: nowrap; }
-#nguon a { color: inherit; }
+#ban-do .maplibregl-ctrl-attrib { font: 11px/1.5 'Be Vietnam Pro', sans-serif; }
+#ban-do .maplibregl-ctrl-group { border-radius: 4px; box-shadow: none; border: 1px solid var(--vien); }
 
 @media (max-width: 640px) {
   #bang { left: 8px; right: 8px; top: 8px; width: auto; max-height: 70dvh; }
-  #the { left: 8px; right: 8px; top: auto; bottom: 48px; width: auto; }
+  #the { left: 8px; right: 8px; top: auto; bottom: 72px; width: auto; }
 }

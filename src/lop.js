@@ -8,9 +8,15 @@ const CAM = [217, 72, 15];
 
 export const chuaXacNhan = (ga) => ga.properties.trang_thai !== 'khop';
 
+// Kế thừa nhãn chủ quyền của kho quyhoachchung-vatlai
+const CHU_QUYEN = [
+  { ten: 'QUẦN ĐẢO HOÀNG SA\n(VIỆT NAM)', toaDo: [112.0, 16.45] },
+  { ten: 'QUẦN ĐẢO TRƯỜNG SA\n(VIỆT NAM)', toaDo: [114.2, 10.2] },
+];
+
 const PHONG = "'Be Vietnam Pro', sans-serif";
 
-/** Danh sách lớp deck.gl, dùng chung cho nền Google Maps và nền trống. */
+/** Danh sách lớp deck.gl phủ trên nền bản đồ. */
 export function taoLop(duLieu, bat, khiChon) {
   const { phuongXa, ga, nha } = duLieu;
   return [
@@ -86,6 +92,21 @@ export function taoLop(duLieu, bat, khiChon) {
       getSize: (f) => 260 * Math.sqrt(f.properties.km2),
       sizeMaxPixels: 14,
       getColor: [110, 24, 32],
+      fontFamily: PHONG,
+      fontWeight: 600,
+      fontSettings: { sdf: true },
+      outlineWidth: 3,
+      outlineColor: [255, 255, 255],
+      parameters: { depthCompare: 'always' },
+    }),
+    new TextLayer({
+      id: 'chu-quyen',
+      data: CHU_QUYEN,
+      characterSet: 'auto',
+      getPosition: (d) => d.toaDo,
+      getText: (d) => d.ten,
+      getSize: 13,
+      getColor: DO,
       fontFamily: PHONG,
       fontWeight: 600,
       fontSettings: { sdf: true },

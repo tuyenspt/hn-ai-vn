@@ -1,27 +1,36 @@
 # Bản đồ số Hà Nội
 
-Website bản đồ trên nền Google Maps, có ba lớp: khối nhà 3D quanh Hồ Gươm, ranh giới 126 phường/xã, 20 nhà ga metro. Dùng Vite, Google Maps JavaScript API và deck.gl.
+Website bản đồ có ba lớp: khối nhà 3D quanh Hồ Gươm, ranh giới 126 phường/xã, 20 nhà ga metro. Dùng Vite, MapLibre GL JS và deck.gl.
+
+**Xem trang:** https://tuyenspt.github.io/hn-ai-vn/
 
 ## Chạy trên máy
 
 ```sh
 npm install
-cp .env.example .env.local   # điền khóa Google Maps
 npm run dev
 ```
 
-Khi chưa có khóa, trang vẫn chạy trên nền trống và có ô để dán khóa xem thử (khóa chỉ lưu trong trình duyệt đó).
+## Nền bản đồ
 
-## Khóa Google Maps
+Khai báo trong `src/nen.js`, kế thừa từ kho [quyhoachchung-vatlai](https://github.com/tuyenspt/quyhoachchung-vatlai).
 
-- Xem thử: [Maps Demo Key](https://mapsplatform.google.com/maps-demo-key/), không cần thẻ thanh toán, không dùng cho trang chính thức.
-- Trang chính thức: tạo khóa trong Google Cloud, bật thanh toán và Maps JavaScript API. Xem [bảng giá](https://developers.google.com/maps/billing-and-pricing/pricing).
-- Người xem trang nào cũng đọc được khóa. Vì vậy phải [giới hạn khóa](https://developers.google.com/maps/api-security-best-practices) theo tên miền và chỉ cho Maps JavaScript API.
-- Không ghi khóa vào mã nguồn. Khi phát hành, đặt secret `GOOGLE_MAPS_API_KEY` trong Settings > Secrets and variables > Actions.
+| Nền | Nguồn | Điều kiện |
+|---|---|---|
+| Đường phố, màu nhạt | [OpenFreeMap](https://openfreemap.org) | Không cần khóa, ghi nguồn |
+| OpenStreetMap | tile.openstreetmap.org | [Chính sách ô bản đồ](https://operations.osmfoundation.org/policies/tiles/), không tải hàng loạt |
+| Ảnh vệ tinh Esri | World Imagery | Theo [wiki OpenStreetMap](https://wiki.openstreetmap.org/wiki/Esri): cần tài khoản ArcGIS Developer miễn phí, không thu tiền, dưới 1 triệu ô mỗi tháng |
+| Nền địa lý | 3d.aiseess.com | Trang nguồn không công bố điều khoản; nên xin phép |
+| Bóng địa hình | Terrain Tiles trên AWS | Dữ liệu mở, [ghi nguồn](https://github.com/tilezen/joerd/blob/master/docs/attribution.md) |
+
+Không dùng:
+
+- Google Maps: Việt Nam thuộc [danh sách lãnh thổ bị cấm](https://cloud.google.com/maps-platform/terms/maps-prohibited-territories) của Google Maps Platform.
+- Ảnh quy hoạch chung Hà Nội 2030 trên 3d.aiseess.com: ảnh có dấu chìm của Guland, chưa rõ quyền sử dụng.
 
 ## Phát hành
 
-Bật Pages với nguồn GitHub Actions, rồi chạy workflow "Phát hành website" bằng tay. Trang phát hành là **công khai**. Kho riêng tư cần gói GitHub trả phí mới dùng được Pages.
+Chạy workflow "Phát hành website" bằng tay trong tab Actions. Trang phát hành là **công khai**.
 
 ## Dữ liệu
 
