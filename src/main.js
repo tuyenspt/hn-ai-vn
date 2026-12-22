@@ -1,14 +1,16 @@
 import '@fontsource/be-vietnam-pro/400.css';
 import '@fontsource/be-vietnam-pro/600.css';
 import './style.css';
-import { taoLop, chuaXacNhan, DI_BO } from './lop.js';
+import { taoLop, chuaXacNhan, DI_BO, MAU_TUYEN } from './lop.js';
 import { NEN, taoBanDo } from './nen.js';
 
 const GOC = {
   hoGuom: { center: [105.8525, 21.0265], zoom: 15, pitch: 55, bearing: 0 },
+  metro: { center: [105.83, 21.02], zoom: 9.8, pitch: 0, bearing: 0 },
   gaTod: { center: [105.83, 21.05], zoom: 10.6, pitch: 40, bearing: 0 },
   toanThanh: { center: [105.72, 21.0], zoom: 9, pitch: 0, bearing: 0 },
 };
+const TINH_TRANG = { khai_thac: 'Đang khai thác', thi_cong: 'Đang thi công', khoi_cong: 'Đã khởi công, hướng tuyến có thể còn thay đổi' };
 const TEN_NGUON = { do: 'Số đo trong dữ liệu mở', so_tang: 'Tính từ số tầng (3,3 m mỗi tầng)', gia_dinh: 'Giả định, chưa có số liệu' };
 
 const $ = (chon) => document.querySelector(chon);
@@ -54,6 +56,13 @@ function moThe(loai, f) {
   const noiDung = {
     phuongXa: () => [`${p.loai} ${p.ten}`, [['Mã đơn vị', p.ma], ['Diện tích', `${so(p.km2, 2)} km² (tính từ ranh giới dữ liệu mở)`]]],
     nha: () => [p.ten ?? 'Khối nhà', [['Chiều cao', `${so(p.cao)} m`], ['Nguồn chiều cao', TEN_NGUON[p.nguon]]]],
+    metro: () => [`Tuyến số ${p.tuyen}`, [
+      ['Đoạn', p.doan],
+      ['Tình trạng', TINH_TRANG[p.tinh_trang]],
+      ['Chiều dài công bố', `${so(p.km_cong_bo, 2)} km (theo ${p.nguon_km})`],
+      ['Phần vẽ được trên bản đồ', `${so(p.km_ve)} km${p.so_doan_roi > 1 ? `, ${p.so_doan_roi} đoạn rời. Chỗ trống là phần chưa có dữ liệu` : ''}`],
+      ['Nguồn hướng tuyến', `${p.nguon_hinh}. Do cộng đồng vẽ, không phải hướng tuyến chính thức`],
+    ]],
     ga: () => [`Ga ${p.ma_ga}`, [
       ['Tuyến', p.nhanh],
       ['Vị trí', p.vi_tri],
@@ -91,6 +100,7 @@ let mucTim = [];
 function lapMucTim() {
   mucTim = [
     ...(duLieu.phuongXa?.features ?? []).map((f) => ({ nhan: `${f.properties.loai} ${f.properties.ten}`, ten: f.properties.ten, loai: 'phuongXa', f, tam: f.properties.tam, zoom: 13 })),
+    ...(duLieu.metro?.features ?? []).filter((f) => f.properties.nhan).map((f) => ({ nhan: `Tuyến metro số ${f.properties.tuyen}`, ten: `Tuyến ${f.properties.tuyen}`, loai: 'metro', f, tam: f.properties.nhan, zoom: 11 })),
     ...(duLieu.ga?.features ?? []).map((f) => ({ nhan: `Ga ${f.properties.ma_ga}`, ten: f.properties.ma_ga, loai: 'ga', f, tam: f.geometry.coordinates, zoom: 15 })),
   ];
   $('#goi-y').replaceChildren(...mucTim.map((m) => new Option('', m.nhan)));
@@ -102,7 +112,7 @@ $('#o-tim').addEventListener('change', (e) => {
   const m = mucTim.find((x) => boDau(x.nhan) === chu)
     ?? mucTim.find((x) => boDau(x.ten) === chu)
     ?? mucTim.find((x) => boDau(x.nhan).includes(chu));
-  if (!m) { $('#tim-loi').textContent = 'Không tìm thấy phường, xã hoặc ga này.'; return; }
+  if (!m) { $('#tim-loi').textContent = 'Không tìm thấy phường, xã, tuyến hoặc ga này.'; return; }
   banDo.bayToi({ center: m.tam, zoom: m.zoom, pitch: 0, bearing: 0 });
   moThe(m.loai, m.f);
 });
@@ -111,6 +121,26 @@ $('#o-tim').addEventListener('change', (e) => {
 $('#chon-nen').replaceChildren(...NEN.map((n) => new Option(n.ten, n.id)));
 $('#chon-nen').addEventListener('change', (e) => { $('#nen-loi').textContent = ''; banDo.doiNen(e.target.value); });
 document.querySelectorAll('[data-phu]').forEach((o) => o.addEventListener('change', () => banDo.batPhu(o.dataset.phu, o.checked)));
+
+// --- Chú giải tuyến metro ---
+function lapChuGiaiMetro() {
+  const muc = (chu, mau) => {
+    const li = document.createElement('li');
+    if (mau) {
+      const i = document.createElement('i');
+      i.className = 'vach';
+      i.style.background = `rgb(${mau})`;
+      li.append(i);
+    }
+    const span = document.createElement('span');
+    span.textContent = chu;
+    li.append(span);
+    return li;
+  };
+  const tuyen = Object.keys(MAU_TUYEN).sort((a, b) => parseInt(a, 10) - parseInt(b, 10) || a.length - b.length);
+  $('#tuyen-co').replaceChildren(...tuyen.map((t) => muc(`Tuyến ${t}`, MAU_TUYEN[t])));
+  $('#tuyen-chua').replaceChildren(...duLieu.metro.chua_co_hinh.map((t) => muc(`Tuyến ${t.tuyen}: ${t.doan}, ${so(t.km_cong_bo)} km`)));
+}
 
 // --- Dữ liệu ---
 async function tai(ten, tep) {
@@ -123,7 +153,7 @@ async function tai(ten, tep) {
 async function khoiDong() {
   await document.fonts.load("600 16px 'Be Vietnam Pro'", 'Hà Nội');
   await Promise.all([
-    Promise.all([tai('phuongXa', 'phuong-xa.geojson'), tai('ga', 'ga-metro.geojson')]).then(lapMucTim),
+    Promise.all([tai('phuongXa', 'phuong-xa.geojson'), tai('ga', 'ga-metro.geojson'), tai('metro', 'tuyen-metro.geojson').then(lapChuGiaiMetro)]).then(lapMucTim),
     tai('nha', 'nha-ho-guom.geojson').then(() => {
       const { thong_ke: t, features } = duLieu.nha;
       $('#ty-le').textContent = `${so((100 * t.gia_dinh) / features.length)}%`;

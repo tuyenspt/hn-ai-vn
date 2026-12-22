@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="robots" content="noindex">
   <title>Bản đồ số Hà Nội</title>
-  <meta name="description" content="Bản đồ minh họa Hà Nội: khối nhà 3D, ranh giới phường xã và nhà ga metro trên nền OpenStreetMap.">
+  <meta name="description" content="Bản đồ minh họa Hà Nội: khối nhà 3D, ranh giới phường xã, tuyến và nhà ga metro trên nền OpenStreetMap.">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M5 27V13l8-4v18zm10 0V5l12 5v17z' fill='%23a3222b'/%3E%3C/svg%3E">
 </head>
 <body>
@@ -18,7 +18,7 @@
     </header>
     <div id="noi-dung">
       <div id="tim">
-        <label for="o-tim">Tìm phường, xã hoặc ga metro</label>
+        <label for="o-tim">Tìm phường, xã, tuyến hoặc ga metro</label>
         <input id="o-tim" list="goi-y" autocomplete="off" placeholder="Ví dụ: Hoàn Kiếm, T2.GA7">
         <datalist id="goi-y"></datalist>
         <p id="tim-loi" role="status"></p>
@@ -26,6 +26,7 @@
 
       <div id="goc-nhin" role="group" aria-label="Góc nhìn">
         <button type="button" data-goc="hoGuom">Hồ Gươm 3D</button>
+        <button type="button" data-goc="metro">Tuyến metro</button>
         <button type="button" data-goc="gaTod">Các ga TOD</button>
         <button type="button" data-goc="toanThanh">Toàn thành phố</button>
       </div>
@@ -47,6 +48,13 @@
         </ul>
         <label><input type="checkbox" data-lop="ranhGioi" checked><span>Ranh giới phường, xã</span></label>
         <label><input type="checkbox" data-lop="ten"><span>Tên phường, xã</span></label>
+        <label><input type="checkbox" data-lop="metro" checked><span>Tuyến metro (8 trong 18 tuyến)</span></label>
+        <ul id="tuyen-co" class="chu-giai hai-cot"></ul>
+        <p class="chu-giai">Nét dày: đang khai thác. Nét mảnh: đang thi công hoặc đã khởi công. Hướng tuyến do cộng đồng OpenStreetMap vẽ, không phải hướng tuyến chính thức; chỗ đứt là chưa có dữ liệu.</p>
+        <details class="chu-giai">
+          <summary>10 tuyến chưa có hướng tuyến dạng số</summary>
+          <ul id="tuyen-chua"></ul>
+        </details>
         <label><input type="checkbox" data-lop="ga" checked><span>Nhà ga metro, TOD (20 ga)</span></label>
         <ul class="chu-giai">
           <li><i class="ghim" style="background:#1d5fa8"></i><span>Tọa độ theo bảng gốc</span></li>

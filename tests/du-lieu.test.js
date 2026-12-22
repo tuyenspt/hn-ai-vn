@@ -27,3 +27,16 @@ test('mỗi khối nhà có chiều cao dương và nguồn chiều cao', () => 
   assert.ok(features.every((f) => f.properties.nguon !== 'gia_dinh' || f.properties.cao === 10));
   assert.equal(Object.values(thong_ke).reduce((a, b) => a + b), features.length);
 });
+
+test('tuyến metro: đủ 18 tuyến, mỗi đoạn có nguồn và không ghi là chính thức', () => {
+  const { features, chua_co_hinh: chua } = doc('tuyen-metro.geojson');
+  const co = new Set(features.map((f) => f.properties.tuyen));
+  assert.equal(co.size + chua.length, 18);
+  assert.ok(chua.every((t) => !co.has(t.tuyen)));
+  assert.equal(features.filter((f) => f.properties.nhan).length, co.size);
+  for (const { properties: p, geometry: g } of features) {
+    assert.ok(p.nguon_hinh && p.nguon_km && p.chinh_thuc === false);
+    // Tuyến 8 đi tới Gia Bình (Bắc Ninh) nên khung rộng hơn Hà Nội
+    assert.ok(g.coordinates.flat().every(([x, y]) => x > 105.2 && x < 106.4 && y > 20.5 && y < 21.5));
+  }
+});

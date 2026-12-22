@@ -20,8 +20,6 @@ h1 { font-size: 18px; font-weight: 600; margin: 0; }
 #tim-loi:empty, #nen-loi:empty { display: none; }
 #goc-nhin { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 12px 0; }
 
-#goc-nhin :last-child { grid-column: 1 / -1; }
-
 fieldset { border: 0; border-top: 1px solid var(--vien); margin: 0; padding: 10px 0 4px; }
 legend { font-weight: 600; font-size: 13px; padding: 0 8px 0 0; }
 fieldset label { display: flex; gap: 8px; align-items: center; padding: 4px 0; }
@@ -31,6 +29,10 @@ fieldset input { accent-color: var(--do); width: 16px; height: 16px; margin: 0; 
 .chu-giai i { flex: none; width: 12px; height: 12px; position: relative; top: 1px; }
 .chu-giai i.ghim { border-radius: 3px; }
 .chu-giai i.tron { border-radius: 50%; }
+.chu-giai i.vach { height: 4px; top: -3px; }
+ul.hai-cot { display: grid; grid-template-columns: 1fr 1fr; }
+.chu-giai summary { cursor: pointer; }
+.chu-giai details ul, details.chu-giai ul { margin: 4px 0; padding-left: 0; list-style: none; }
 .chu-giai b { font-weight: 600; }
 .luu-y { margin: 8px 0; padding-top: 10px; border-top: 1px solid var(--vien); font-size: 12.5px; color: var(--mo); }
 

@@ -1,6 +1,6 @@
 # Bản đồ số Hà Nội
 
-Website bản đồ có ba lớp: khối nhà 3D quanh Hồ Gươm, ranh giới 126 phường/xã, 20 nhà ga metro. Dùng Vite, MapLibre GL JS và deck.gl.
+Website bản đồ có bốn lớp: khối nhà 3D quanh Hồ Gươm, ranh giới 126 phường/xã, tuyến metro, 20 nhà ga metro. Dùng Vite, MapLibre GL JS và deck.gl.
 
 **Xem trang:** https://tuyenspt.github.io/hn-ai-vn/
 
@@ -40,5 +40,8 @@ Chạy workflow "Phát hành website" bằng tay trong tab Actions. Trang phát 
 | `phuong-xa.geojson` | Overture Maps 2026-12-16.0, © OpenStreetMap contributors, ODbL | Đã đơn giản hóa 15 m; không phải ranh giới pháp lý |
 | `nha-ho-guom.geojson` | Overture Maps 2026-12-16.0, © OpenStreetMap contributors, ODbL | 15.385/15.661 khối dùng chiều cao giả định 10 m; bỏ khối dưới 24 m² |
 | `ga-metro.geojson` | Bảng tọa độ 20 ga của dự án, VN-2000 (EPSG:5897) đổi sang WGS84 | Tọa độ T2.GA7 và T14.GA26 đã sửa, chưa được xác nhận |
+| `tuyen-metro.geojson` | OpenStreetMap 2026-12-14 (planet dump), © OpenStreetMap contributors, ODbL | 8 trong 18 tuyến, còn chỗ đứt; do cộng đồng vẽ, không phải hướng tuyến chính thức |
 
-Tạo lại: `python tools/tao-du-lieu.py --help`. Kiểm tra: `npm test`.
+Mạng lưới 18 tuyến (1 đến 17 và 2A), lộ trình, giai đoạn và chiều dài theo báo chí dẫn Quyết định 2512/QĐ-UBND ngày 13/5/2026: [VnExpress 21/7/2026](https://vnexpress.net/tien-do-18-tuyen-duong-sat-do-thi-o-ha-noi-5099807.html), [Thanh Niên 25/11/2026](https://thanhnien.vn/mang-luoi-metro-cua-ha-noi-se-thanh-hinh-ra-sao-18526111814112934.htm). Thành phố đang rà soát lại hướng tuyến và nhà ga ([Nhân Dân 3/12/2026](https://nhandan.vn/post-1007358.html)).
+
+Tạo lại tuyến metro: `python tools/tao-tuyen-metro.py --help`. Tạo lại các tệp khác: `python tools/tao-du-lieu.py --help`. Kiểm tra: `npm test`.

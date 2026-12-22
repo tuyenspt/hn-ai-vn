@@ -16,6 +16,16 @@ const CHU_QUYEN = [
   { ten: 'QUẦN ĐẢO TRƯỜNG SA\n(VIỆT NAM)', toaDo: [114.2, 10.2] },
 ];
 
+/** Màu từng tuyến metro, do trang tự chọn. */
+export const MAU_TUYEN = {
+  1: [43, 63, 196], 2: [214, 36, 159], '2A': [26, 150, 65], 3: [122, 154, 1],
+  5: [140, 81, 10], 8: [123, 44, 191], 10: [201, 151, 0], 14: [0, 151, 167],
+};
+const mauTuyen = (f) => MAU_TUYEN[f.properties.tuyen];
+const rongTuyen = (f) => (f.properties.tinh_trang === 'khai_thac' ? 6 : 3.5);
+// Cùng cao độ với mặt nền nên bỏ so sánh độ sâu, tránh đường bị đứt đoạn
+const PHANG = { depthCompare: 'always', depthWriteEnabled: false };
+
 const PHONG = "'Be Vietnam Pro', sans-serif";
 
 /** Bán kính đi bộ quanh ga (m), chỉ để minh họa, không phải ranh giới TOD được duyệt. */
@@ -50,7 +60,7 @@ function taoSong(ga, hien, luc) {
 
 /** Danh sách lớp deck.gl phủ trên nền bản đồ. */
 export function taoLop(duLieu, bat, khiChon, tt) {
-  const { phuongXa, ga, nha } = duLieu;
+  const { phuongXa, ga, nha, metro } = duLieu;
   return [
     phuongXa && new GeoJsonLayer({
       id: 'ranh-gioi',
@@ -68,6 +78,33 @@ export function taoLop(duLieu, bat, khiChon, tt) {
       // Cùng cao độ với mặt nền nên bỏ so sánh độ sâu, tránh đường bị đứt đoạn
       parameters: { depthCompare: 'always', depthWriteEnabled: false },
       onClick: ({ object }) => khiChon('phuongXa', object),
+    }),
+    // Viền trắng bên dưới để tuyến nổi trên nền ảnh vệ tinh
+    metro && new GeoJsonLayer({
+      id: 'tuyen-vien',
+      beforeId: DUOI_NHAN,
+      data: metro,
+      visible: bat.metro,
+      getLineColor: [255, 255, 255],
+      getLineWidth: (f) => rongTuyen(f) + 3,
+      lineWidthUnits: 'pixels',
+      lineCapRounded: true,
+      lineJointRounded: true,
+      parameters: PHANG,
+    }),
+    metro && new GeoJsonLayer({
+      id: 'tuyen-metro',
+      beforeId: DUOI_NHAN,
+      data: metro,
+      visible: bat.metro,
+      pickable: true,
+      getLineColor: mauTuyen,
+      getLineWidth: rongTuyen,
+      lineWidthUnits: 'pixels',
+      lineCapRounded: true,
+      lineJointRounded: true,
+      parameters: PHANG,
+      onClick: ({ object }) => khiChon('metro', object),
     }),
     nha && new GeoJsonLayer({
       id: 'nha',
@@ -95,6 +132,26 @@ export function taoLop(duLieu, bat, khiChon, tt) {
       getFillColor: (d) => [...mauGa(d.f), 30],
       getLineColor: (d) => mauGa(d.f),
       parameters: { depthCompare: 'always' },
+    }),
+    metro && new TextLayer({
+      id: 'so-tuyen',
+      data: metro.features.filter((f) => f.properties.nhan),
+      visible: bat.metro,
+      pickable: true,
+      getPosition: (f) => f.properties.nhan,
+      getText: (f) => f.properties.tuyen,
+      getSize: 13,
+      getColor: [255, 255, 255],
+      background: true,
+      getBackgroundColor: mauTuyen,
+      backgroundPadding: [7, 3],
+      backgroundBorderRadius: 4,
+      getBorderColor: [255, 255, 255],
+      getBorderWidth: 1.5,
+      fontFamily: PHONG,
+      fontWeight: 600,
+      parameters: { depthCompare: 'always' },
+      onClick: ({ object }) => khiChon('metro', object),
     }),
     ga && new IconLayer({
       id: 'ga',
