@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>Bản đồ số Hà Nội</title>
+  <meta name="description" content="Bản đồ minh họa Hà Nội: khối nhà 3D, ranh giới phường xã và nhà ga metro trên nền Google Maps.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M5 27V13l8-4v18zm10 0V5l12 5v17z' fill='%23a3222b'/%3E%3C/svg%3E">
+</head>
+<body>
+  <main id="ban-do" aria-label="Bản đồ Hà Nội"></main>
+
+  <aside id="bang">
+    <header>
+      <h1>Bản đồ số Hà Nội</h1>
+      <button id="thu-gon" type="button" aria-expanded="true" aria-controls="noi-dung">Thu gọn</button>
+    </header>
+    <div id="noi-dung">
+      <div id="tim">
+        <label for="o-tim">Tìm phường, xã hoặc ga metro</label>
+        <input id="o-tim" list="goi-y" autocomplete="off" placeholder="Ví dụ: Hoàn Kiếm, T2.GA7">
+        <datalist id="goi-y"></datalist>
+        <p id="tim-loi" role="status"></p>
+      </div>
+
+      <div id="goc-nhin" role="group" aria-label="Góc nhìn">
+        <button type="button" data-goc="hoGuom">Hồ Gươm 3D</button>
+        <button type="button" data-goc="toanThanh">Toàn thành phố</button>
+      </div>
+
+      <fieldset>
+        <legend>Lớp dữ liệu</legend>
+        <label><input type="checkbox" data-lop="nha" checked><span>Khối nhà 3D quanh Hồ Gươm</span></label>
+        <ul class="chu-giai">
+          <li><i style="background:#d6cdba"></i><span>Chiều cao giả định 10 m (<b id="ty-le">…</b> số khối)</span></li>
+          <li><i style="background:#8a5a2b"></i><span>Có chiều cao hoặc số tầng</span></li>
+        </ul>
+        <label><input type="checkbox" data-lop="ranhGioi" checked><span>Ranh giới phường, xã</span></label>
+        <label><input type="checkbox" data-lop="ten"><span>Tên phường, xã</span></label>
+        <label><input type="checkbox" data-lop="ga" checked><span>Nhà ga metro (20 ga)</span></label>
+        <ul class="chu-giai">
+          <li><i class="tron" style="background:#1d5fa8"></i><span>Tọa độ theo bảng gốc</span></li>
+          <li><i class="tron" style="background:#fff;border:3px solid #d9480f"></i><span>Đã sửa hoặc cần xem lại, chưa xác nhận</span></li>
+        </ul>
+      </fieldset>
+
+      <p class="luu-y">Bản đồ minh họa, không có giá trị pháp lý. Ranh giới lấy từ dữ liệu mở, không phải ranh giới hành chính chính thức.</p>
+
+      <details id="cai-khoa">
+        <summary id="trang-thai-nen">Nền bản đồ</summary>
+        <form id="form-khoa">
+          <label for="o-khoa">Khóa Google Maps để xem thử</label>
+          <input id="o-khoa" type="password" autocomplete="off" spellcheck="false">
+          <p>Khóa chỉ lưu trong trình duyệt này.</p>
+          <button type="submit">Dùng khóa</button>
+          <button type="button" id="xoa-khoa">Xóa khóa</button>
+        </form>
+      </details>
+    </div>
+  </aside>
+
+  <section id="the" hidden aria-live="polite">
+    <button type="button" id="dong-the" aria-label="Đóng">×</button>
+    <h2></h2>
+    <dl></dl>
+  </section>
+
+  <p id="nguon">© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>, <a href="https://docs.overturemaps.org/attribution/">Overture Maps</a> 12/2026</p>
+  <script type="module" src="./src/main.js"></script>
+</body>
+</html>
