@@ -21,6 +21,7 @@ Khai báo trong `src/nen.js`, kế thừa từ kho [quyhoachchung-vatlai](https:
 | OpenStreetMap | tile.openstreetmap.org | [Chính sách ô bản đồ](https://operations.osmfoundation.org/policies/tiles/), không tải hàng loạt |
 | Ảnh vệ tinh Esri | World Imagery | Theo [wiki OpenStreetMap](https://wiki.openstreetmap.org/wiki/Esri): cần tài khoản ArcGIS Developer miễn phí, không thu tiền, dưới 1 triệu ô mỗi tháng |
 | Nền địa lý | 3d.aiseess.com | Trang nguồn không công bố điều khoản; nên xin phép |
+| Tên đường (mọi nền) | [OpenFreeMap](https://openfreemap.org), dữ liệu OpenStreetMap | Không cần khóa, ghi nguồn |
 | Bóng địa hình | Terrain Tiles trên AWS | Dữ liệu mở, [ghi nguồn](https://github.com/tilezen/joerd/blob/master/docs/attribution.md) |
 
 Không dùng:

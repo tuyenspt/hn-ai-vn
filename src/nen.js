@@ -1,7 +1,7 @@
 import { Map, NavigationControl, setWorkerUrl } from 'maplibre-gl';
 import workerUrl from 'maplibre-gl/dist/maplibre-gl-worker.mjs?worker&url';
 import 'maplibre-gl/dist/maplibre-gl.css';
-import { MapboxOverlay } from '@deck.gl/mapbox';
+import { MapLibreOverlay } from '@deck.gl/maplibre';
 
 setWorkerUrl(workerUrl);
 
@@ -43,50 +43,94 @@ function kieu(id) {
   };
 }
 
+/** Lớp mốc: lớp deck.gl có beforeId này nằm dưới mọi nhãn, để khối nhà 3D không che tên đường. */
+export const DUOI_NHAN = 'moc-duoi-nhan';
+
+const TEN_VIET = ['coalesce', ['get', 'name:vi'], ['get', 'name']];
+const lopTenDuong = (id, minzoom, lop, cao) => ({
+  id, minzoom, type: 'symbol', source: 'openmaptiles', 'source-layer': 'transportation_name',
+  filter: ['match', ['get', 'class'], lop, true, false],
+  layout: {
+    'symbol-placement': 'line',
+    'symbol-spacing': 320,
+    'text-field': TEN_VIET,
+    'text-font': [cao ? 'Noto Sans Bold' : 'Noto Sans Regular'],
+    'text-size': ['interpolate', ['linear'], ['zoom'], 12, cao ? 11 : 10, 17, cao ? 16 : 14],
+    'text-rotation-alignment': 'map',
+    'text-pitch-alignment': 'viewport',
+    'text-padding': 4,
+  },
+  paint: { 'text-color': '#22313f', 'text-halo-color': '#ffffff', 'text-halo-width': 2 },
+});
+const TEN_DUONG = [
+  lopTenDuong('ten-duong-nho', 15, ['minor', 'service', 'track', 'path', 'pedestrian']),
+  lopTenDuong('ten-duong-lon', 12, ['motorway', 'trunk', 'primary', 'secondary', 'tertiary'], true),
+];
+
+/** Bổ sung cho mọi nền: nhãn tiếng Việt, lớp phủ, lớp mốc và tên đường. */
+function boSung(style, bat) {
+  const hien = (id) => ({ visibility: bat[id] ? 'visible' : 'none' });
+  const layers = style.layers
+    .filter((l) => !l.id.startsWith('highway-name'))
+    .map((l) => (l.type === 'symbol' && JSON.stringify(l.layout?.['text-field'] ?? '').includes('name')
+      ? { ...l, layout: { ...l.layout, 'text-field': TEN_VIET } } : l));
+  const nhanDau = layers.findIndex((l) => l.type === 'symbol');
+  layers.splice(nhanDau < 0 ? layers.length : nhanDau, 0,
+    ...Object.entries(PHU).map(([id, { layer }]) => ({ id, source: id, ...layer, layout: hien(id) })),
+    { id: DUOI_NHAN, type: 'background', layout: { visibility: 'none' } },
+    ...TEN_DUONG.map((l) => ({ ...l, layout: { ...l.layout, ...hien('tenDuong') } })));
+  return {
+    ...style,
+    glyphs: style.glyphs ?? 'https://tiles.openfreemap.org/fonts/{fontstack}/{range}.pbf',
+    sources: {
+      openmaptiles: { type: 'vector', url: 'https://tiles.openfreemap.org/planet' },
+      ...style.sources,
+      ...Object.fromEntries(Object.entries(PHU).map(([id, { source }]) => [id, source])),
+    },
+    layers,
+  };
+}
+
 export function taoBanDo(khung, goc, nenDau, khiLoiNen) {
+  const phuBat = { tenDuong: true };
   const map = new Map({
     container: khung,
-    style: kieu(nenDau),
     ...goc,
     maxPitch: 67,
+    canvasContextAttributes: { antialias: true },
     minZoom: 4,
     attributionControl: { compact: false, customAttribution: DU_LIEU },
   });
   map.addControl(new NavigationControl({ visualizePitch: true }), 'bottom-right');
-  const overlay = new MapboxOverlay({ interleaved: false, layers: [] });
-  map.addControl(overlay);
-
-  const phuBat = {};
-  function vePhu() {
-    const nhanDau = map.getStyle().layers.find((l) => l.type === 'symbol')?.id;
-    for (const [id, { source, layer }] of Object.entries(PHU)) {
-      const co = Boolean(map.getLayer(id));
-      if (phuBat[id] && !co) {
-        if (!map.getSource(id)) map.addSource(id, source);
-        map.addLayer({ id, source: id, ...layer }, nhanDau);
-      } else if (!phuBat[id] && co) {
-        map.removeLayer(id);
-        map.removeSource(id);
-      }
-    }
-  }
-  // Nền đường phố mặc định ghi tên tiếng Anh; ưu tiên tên tiếng Việt, rồi tên gốc tại chỗ
-  function vietHoaNhan() {
-    for (const l of map.getStyle().layers) {
-      if (l.type === 'symbol' && JSON.stringify(l.layout?.['text-field'] ?? '').includes('name')) {
-        map.setLayoutProperty(l.id, 'text-field', ['coalesce', ['get', 'name:vi'], ['get', 'name']]);
-      }
-    }
-  }
-  // Đổi nền sẽ xóa các lớp phủ, nên vẽ lại mỗi khi kiểu nền tải xong
-  let sanSang = false;
-  map.on('style.load', () => { sanSang = true; vietHoaNhan(); vePhu(); });
   map.on('error', (e) => { console.warn(e.error?.message); khiLoiNen(); });
 
+  // Chỉ gắn lớp dữ liệu khi kiểu nền đã xong, vì chúng cần lớp mốc có sẵn trong kiểu nền
+  let sanSang = false;
+  let lopCho = [];
+  const overlay = new MapLibreOverlay({ interleaved: true, layers: [] });
+  map.on('style.load', () => {
+    sanSang = true;
+    if (!map.hasControl(overlay)) map.addControl(overlay);
+    overlay.setProps({ layers: lopCho });
+  });
+  const doiNen = (id) => {
+    sanSang = false;
+    map.setStyle(kieu(id), { diff: false, transformStyle: (_, moi) => boSung(moi, phuBat) });
+  };
+  doiNen(nenDau);
+
   return {
-    datLop: (layers) => overlay.setProps({ layers }),
-    doiNen(id) { sanSang = false; map.setStyle(kieu(id), { diff: false }); },
-    batPhu(id, bat) { phuBat[id] = bat; if (sanSang) vePhu(); },
+    datLop(layers) {
+      lopCho = layers;
+      if (sanSang) overlay.setProps({ layers });
+    },
+    doiNen,
+    batPhu(id, bat) {
+      phuBat[id] = bat;
+      if (!sanSang) return;
+      const cac = id === 'tenDuong' ? TEN_DUONG.map((l) => l.id) : [id];
+      cac.forEach((l) => map.setLayoutProperty(l, 'visibility', bat ? 'visible' : 'none'));
+    },
     bayToi: (g) => map.flyTo({ ...g, duration: 1200 }),
   };
 }

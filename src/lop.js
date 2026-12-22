@@ -1,5 +1,6 @@
 import { GeoJsonLayer, IconLayer, ScatterplotLayer, TextLayer } from '@deck.gl/layers';
 import { GHIM } from './bieu-tuong.js';
+import { DUOI_NHAN } from './nen.js';
 
 const MAU_GIA_DINH = [214, 205, 186];
 const MAU_CO_SO_LIEU = [138, 90, 43];
@@ -28,6 +29,7 @@ function taoSong(ga, hien, luc) {
     const t = (luc / CHU_KY + lech) % 1;
     return new ScatterplotLayer({
       id: `song-ga-${lech}`,
+      beforeId: DUOI_NHAN,
       data: ga.features,
       visible: hien,
       stroked: true,
@@ -52,6 +54,7 @@ export function taoLop(duLieu, bat, khiChon, tt) {
   return [
     phuongXa && new GeoJsonLayer({
       id: 'ranh-gioi',
+      beforeId: DUOI_NHAN,
       data: phuongXa,
       visible: bat.ranhGioi,
       pickable: true,
@@ -62,10 +65,13 @@ export function taoLop(duLieu, bat, khiChon, tt) {
       getLineWidth: 2,
       lineWidthUnits: 'pixels',
       lineAntialiasing: true,
+      // Cùng cao độ với mặt nền nên bỏ so sánh độ sâu, tránh đường bị đứt đoạn
+      parameters: { depthCompare: 'always', depthWriteEnabled: false },
       onClick: ({ object }) => khiChon('phuongXa', object),
     }),
     nha && new GeoJsonLayer({
       id: 'nha',
+      beforeId: DUOI_NHAN,
       data: nha,
       visible: bat.nha,
       pickable: true,
@@ -78,6 +84,7 @@ export function taoLop(duLieu, bat, khiChon, tt) {
     ...(ga ? taoSong(ga, bat.ga && tt.dong, tt.luc) : []),
     ga && new ScatterplotLayer({
       id: 'vung-di-bo',
+      beforeId: DUOI_NHAN,
       data: tt.gaChon ? DI_BO.map((r) => ({ r, f: tt.gaChon })) : [],
       visible: bat.ga,
       stroked: true,
