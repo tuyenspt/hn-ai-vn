@@ -1,6 +1,14 @@
 // Hai loại nền có cùng giao diện: { datLop(lop), bayToi({ lng, lat, zoom, pitch, bearing }), huy() }.
 // Mức zoom dùng thang của Google Maps; deck.gl nhỏ hơn 1 đơn vị.
 
+// Google Maps đặt position: relative lên phần tử chứa, nên không giao thẳng #ban-do cho nó
+function oChua(khung) {
+  const o = document.createElement('div');
+  o.style.cssText = 'width:100%;height:100%';
+  khung.replaceChildren(o);
+  return o;
+}
+
 export async function nenGoogle(khung, khoa, goc, khiLoi) {
   const [{ setOptions, importLibrary }, { GoogleMapsOverlay }] = await Promise.all([
     import('@googlemaps/js-api-loader'),
@@ -11,7 +19,7 @@ export async function nenGoogle(khung, khoa, goc, khiLoi) {
   setOptions({ key: khoa, v: 'weekly', language: 'vi', region: 'VN' });
   const { Map, RenderingType } = await importLibrary('maps');
 
-  const map = new Map(khung, {
+  const map = new Map(oChua(khung), {
     center: { lng: goc.lng, lat: goc.lat },
     zoom: goc.zoom,
     tilt: goc.pitch,
@@ -51,7 +59,7 @@ export async function nenTrong(khung, goc) {
     longitude: lng, latitude: lat, zoom: zoom - 1, pitch, bearing, maxPitch: 67, minZoom: 7, maxZoom: 20,
   });
   const deck = new Deck({
-    parent: khung,
+    parent: oChua(khung),
     views: new MapView({ repeat: true }),
     controller: true,
     initialViewState: sangDeck(goc),
